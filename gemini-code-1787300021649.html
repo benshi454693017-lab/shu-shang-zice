@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>蜀商参谋 · 企业债务健康自测</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f1f5f9; color: #0f172a; min-height: 100vh; }
+.container { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #ffffff; box-shadow: 0 0 30px rgba(0,0,0,0.05); position: relative; }
+.cover-page { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 48px 24px; text-align: center; background: linear-gradient(160deg, #0f172a 0%, #1e293b 50%, #0f766e 100%); color: #fff; }
+.cover-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 16px; background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 20px; font-size: 11px; color: #6ee7b7; margin-bottom: 24px; }
+.cover-title { font-size: 27px; font-weight: 800; line-height: 1.35; margin-bottom: 12px; }
+.cover-title .hl { color: #facc15; }
+.cover-sub { font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 30px; max-width: 300px; }
+.cover-quote { background: rgba(255,255,255,0.06); border-left: 3px solid #facc15; padding: 14px 18px; border-radius: 0 12px 12px 0; text-align: left; margin-bottom: 36px; font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.8; }
+.start-btn { width: 250px; height: 52px; background: linear-gradient(135deg, #facc15, #eab308); border: none; border-radius: 26px; color: #0f172a; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 24px rgba(250, 204, 21, 0.25); }
+.start-btn:active { transform: scale(0.96); }
+.quiz-page { display: none; min-height: 100vh; background: #f8fafc; }
+.quiz-header { background: linear-gradient(135deg, #0f172a, #1e293b 60%, #0f766e); padding: 20px 22px 26px; color: #fff; position: sticky; top: 0; z-index: 10; }
+.progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.progress-track { flex: 1; height: 6px; background: rgba(255,255,255,0.15); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: #34d399; width: 10%; transition: width 0.3s; }
+.progress-num { font-size: 13px; color: rgba(255,255,255,0.6); min-width: 40px; text-align: right; }
+.question-card { background: #fff; margin: 16px; border-radius: 20px; padding: 22px 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); }
+.q-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: #f0fdfa; color: #0f766e; border-radius: 10px; font-size: 14px; font-weight: 700; margin-bottom: 12px; border: 1px solid #ccfbf1; }
+.q-text { font-size: 16px; font-weight: 600; line-height: 1.6; margin-bottom: 18px; color: #0f172a; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option { display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; cursor: pointer; transition: all 0.2s; }
+.option.selected { background: #f0fdfa; border-color: #0f766e; }
+.opt-letter { flex-shrink: 0; width: 26px; height: 26px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #475569; }
+.option.selected .opt-letter { background: #0f766e; color: #fff; }
+.opt-text { font-size: 14px; color: #334155; line-height: 1.5; flex: 1; }
+.nav-bar { display: flex; justify-content: space-between; padding: 10px 16px 28px; gap: 12px; }
+.nav-btn { flex: 1; height: 46px; border-radius: 14px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
+.btn-prev { background: #e2e8f0; color: #475569; }
+.btn-next { background: linear-gradient(135deg, #0f172a, #0f766e); color: #fff; }
+.btn-next:disabled { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+.result-page { display: none; min-height: 100vh; background: #f8fafc; padding-bottom: 30px; }
+.result-banner { padding: 32px 20px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+.banner-health { background: linear-gradient(135deg, #065f46, #10b981); }
+.banner-warning { background: linear-gradient(135deg, #92400e, #f59e0b); }
+.banner-danger { background: linear-gradient(135deg, #9a3412, #ea580c); }
+.banner-critical { background: linear-gradient(135deg, #991b1b, #dc2626); }
+.score-box { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 8px 16px; text-align: center; }
+.score-box .num { font-size: 32px; font-weight: 800; }
+.r-card { background: #fff; border-radius: 18px; padding: 20px; margin: 14px 16px; border: 1px solid #eef2f6; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+.r-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: #0f172a; }
+.r-card p, .r-card li { font-size: 14px; line-height: 1.75; color: #475569; }
+.r-card ul { padding-left: 18px; }
+.r-card li { margin-bottom: 6px; }
+.hook-card { background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; border-radius: 18px; padding: 22px; margin: 14px 16px; }
+.hook-card h3 { font-size: 16px; color: #facc15; margin-bottom: 8px; font-weight: 700; }
+.hook-card p { font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 16px; line-height: 1.7; }
+.wechat-box { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.08); padding: 12px 14px; border-radius: 12px; border: 1px dashed rgba(255,255,255,0.2); }
+.copy-btn { padding: 8px 18px; background: #facc15; color: #0f172a; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.retest-btn { display: block; width: calc(100% - 32px); margin: 16px auto; height: 46px; background: transparent; border: 2px solid #cbd5e1; border-radius: 14px; color: #64748b; font-size: 15px; font-weight: 600; cursor: pointer; }
+.toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15,23,42,0.95); color: #fff; padding: 14px 24px; border-radius: 12px; font-size: 14px; z-index: 999; display: none; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- 封面 -->
+<div class="cover-page" id="coverPage">
+    <div class="cover-badge">📊 蜀商参谋 · 债务健康自测</div>
+    <h1 class="cover-title">你的企业<br>债务健康<br><span class="hl">及格了吗？</span></h1>
+    <p class="cover-sub">10个问题 · 90秒 · 不用翻账本<br>测出你的企业债务健康分</p>
+    <div class="cover-quote">“做了10年企业服务，我发现80%的老板以为年化成本8%，实际加权一算15%+。你一直在交这笔冤枉钱，却从没算过。”<br><span style="font-size:11px;opacity:0.5">— 蜀商参谋</span></div>
+    <button class="start-btn" id="startBtn" onclick="startQuiz()">✏️ 开始自测</button>
+    <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:28px;">本测试匿名进行，不收集任何企业隐私信息</div>
+</div>
+
+<!-- 问卷 -->
+<div class="quiz-page" id="quizPage">
+    <div class="quiz-header">
+        <div class="progress-wrap">
+            <div class="progress-track"><div class="progress-fill" id="pFill"></div></div>
+            <div class="progress-num" id="pText">1/10</div>
+        </div>
+        <h2 style="font-size:18px;font-weight:700;">企业债务健康自测</h2>
+        <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:2px;">根据真实经营体感选择，没有标准答案</p>
+    </div>
+    <div class="question-card" id="qCard"></div>
+    <div class="nav-bar">
+        <button class="nav-btn btn-prev" id="prevBtn" onclick="prevQuestion()" disabled>‹ 上一题</button>
+        <button class="nav-btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>下一题 ›</button>
+    </div>
+</div>
+
+<!-- 结果 -->
+<div class="result-page" id="resultPage">
+    <div class="result-banner" id="rBanner">
+        <div>
+            <div id="rLevel" style="font-size:22px;font-weight:800;"></div>
+            <div id="rTag" style="display:inline-block;padding:3px 10px;background:rgba(255,255,255,0.2);border-radius:14px;font-size:11px;margin-top:4px;"></div>
+        </div>
+        <div class="score-box">
+            <div style="font-size:10px;opacity:0.8;">债务健康分</div>
+            <div class="num" id="rScore">0</div>
+            <div style="font-size:10px;opacity:0.6;">满分 100</div>
+        </div>
+    </div>
+    <div id="rBody"></div>
+    <div style="padding:14px 18px;text-align:center;font-size:11px;color:#94a3b8;line-height:1.8;background:#f1f5f9;border-radius:14px;margin:0 16px 14px;">
+        本测试匿名进行，不收集任何企业信息。结果基于经营自我感知，仅供参考，不构成任何金融产品营销或投资承诺。
+    </div>
+    <button class="retest-btn" id="retestBtn" onclick="retest()">↻ 重新测试</button>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var questions = [
+    { t: '你最近一次认真算过企业所有债务的<strong>“加权平均年化成本”</strong>是什么时候？', o: [{t:"精确算过，一笔笔清楚",s:10},{t:"大概知道，有个数",s:7},{t:"只知道几笔大的，小的没管",s:3},{t:"完全没算过，也没想过",s:0}] },
+    { t: '你的企业<strong>短期债</strong>（1年内到期）占总债务的比例大约多少？', o: [{t:"30%以下（长周期资金为主）",s:10},{t:"30%-50%",s:7},{t:"50%-70%",s:3},{t:"70%以上，甚至全是短债",s:0}] },
+    { t: '如果明天所有客户同时<strong>延迟付款一个月</strong>，你的企业能撑多久？', o: [{t:"3个月以上，不慌",s:10},{t:"1-3个月，有点紧",s:7},{t:"2周到1个月，开始焦虑",s:3},{t:"不到2周，立刻出问题",s:0}] },
+    { t: '过去半年，你是否<strong>用新贷款还过旧贷款</strong>？', o: [{t:"从未，各笔独立且周转正常",s:10},{t:"有过1次应急",s:7},{t:"有过2-3次",s:3},{t:"3次以上，常态操作",s:0}] },
+    { t: '你的企业有<strong>“沉睡资产”</strong>吗？（厂房、设备、专利未做低息质押）', o: [{t:"没有，该盘活的已充分低息盘活",s:10},{t:"有，但已经对接了银行授信",s:7},{t:"有，但不知道怎么盘活变现",s:3},{t:"不知道，从没盘点过",s:0}] },
+    { t: '每月还款压力让你<strong>晚上睡不着</strong>的频率？', o: [{t:"从不，现金流预留非常充裕",s:10},{t:"偶尔，一个月一两次",s:7},{t:"经常，一周好几次",s:3},{t:"几乎每天，闭眼就是账",s:0}] },
+    { t: '过去12个月，你是否主动了解并申报过<strong>政府补贴政策</strong>？（贴息、技改等）', o: [{t:"经常关注，申报过并拿到补贴",s:10},{t:"偶尔看到，但没有行动",s:7},{t:"从没关注过",s:3},{t:"不知道还有补贴这回事",s:0}] },
+    { t: '当资金突然紧张时，你的<strong>第一反应</strong>是？', o: [{t:"优化成本、催收或动用对公备用授信",s:10},{t:"动用股东个人存款或备用金",s:7},{t:"申请一笔新贷款周转",s:3},{t:"借更高息的民间过桥或网贷应急",s:0}] },
+    { t: '你是否清楚自己企业能从<strong>银行拿到什么类型的低息贷款</strong>？', o: [{t:"清楚，已经拿到了最优低息方案",s:10},{t:"大概知道几种，但没细研究过",s:7},{t:"只知道传统房产抵押，其他不了解",s:3},{t:"完全不清楚，银行的事没管过",s:0}] },
+    { t: '如果给企业当前的<strong>“债务健康度”</strong>打分，你打几分？', o: [{t:"8-10分，整体健康稳健",s:10},{t:"6-7分，勉强过得去",s:7},{t:"4-5分，心里有点虚",s:3},{t:"1-3分，全凭硬撑",s:0}] }
+];
+
+var results = {
+    health: { icon: "✅", level: "债务健康，成本可控", tag: "绿灯区 · 80-100分", cls: "banner-health", d: "你的债务结构整体健康，没有明显的高息债务陷阱，现金流管理也在及格线以上。但“没有大问题”不等于“没有优化空间”——很多老板就是在感觉良好时，忽略了每年多交的冤枉钱。", act: ["保持季度债务复盘习惯，每季度算一次加权成本","花1小时了解今年适合你企业的政府贴息和补贴政策","做一次资产融资能力盘点，锁定银行长期低成本储备"], hook: "💰 躺着就能拿的补贴，你确定不要？", hookSub: "虽然目前状态不错，但市场变化快。我整理了一份《成都小微企业低息融资+补贴政策速查手册》，帮你看看有没有漏掉的冤枉钱可以省。" },
+    warning: { icon: "⚠️", level: "局部高息债正在吞噬利润", tag: "黄灯区 · 60-79分", cls: "banner-warning", d: "你的企业处于“资金亚健康”状态。短期负债占比偏高，倒贷频繁，账面利润正在被利息消耗。现在调整成本最低；再拖，可能演变成结构性危机。", act: ["这个月做一次债务大盘点，列清单算加权成本","建立“3个月安全现金储备”目标，留足缓冲垫","将一年期内短期借款置换为3-5年中长期低息资金"], hook: "🔔 预警阶段是最好的干预窗口", hookSub: "我做过一份《企业债务成本优化框架》，帮你系统梳理“哪些债该留、哪些债该换、哪些钱该拿”。添加微信免费发你。" },
+    danger: { icon: "🚨", level: "债务成本已失衡，需专业梳理", tag: "橙灯区 · 40-59分", cls: "banner-danger", d: "企业正在带病运转。高息利息正在吞噬大部分毛利，你现在不是在经营企业，是在给资金方打工。现金流时刻处于紧绷状态，必须启动以时间换空间。", act: ["立即停止新增任何网贷与高息短期借款","梳理沉睡厂房/专利盘活方案，换取3%-4%银行低息资金","做一次完整的债务成本梳理，分清可置换债与必须处理债"], hook: "🏥 高危不等于没救，但必须先停下来看清全貌", hookSub: "我见过太多企业在这个阶段通过优化把月供降30%-50%，把年化从15%降到4%。加我微信，帮你做一次融资成本与还款压力诊断（纯咨询，不碰资金）。" },
+    critical: { icon: "🆘", level: "现金流濒临断裂，必须立刻止血", tag: "红灯区 · 0-39分", cls: "banner-critical", d: "现金流与债务到了临界点。任何一笔应收拖延或银行抽贷都可能引发连锁违约。现在不是“优化”的问题，是“止血”的问题，每一天拖延都在增加风险。", act: ["今天内列清全部债务清单、到期日与担保方式","严禁在未取得银行正式批复前借民间高息过桥","寻求专业财务顾问协助制定紧急优先级排序与止血方案"], hook: "⛑️ 危急时刻，最怕的不是问题大，是乱动", hookSub: "如果你现在手上有债务清单但不知道下一步怎么走，加我微信。我会帮你做一个紧急优先级排序：哪些必须立刻处理、哪些可展期。不收费，纯帮你理清思路。" }
+};
+
+var currentQ = 0, answers = new Array(10).fill(null);
+function $(id) { return document.getElementById(id); }
+
+function startQuiz() {
+    $('coverPage').style.display = 'none';
+    $('quizPage').style.display = 'block';
+    window.scrollTo(0, 0);
+    renderQuestion();
+}
+
+function renderQuestion() {
+    var q = questions[currentQ], sel = answers[currentQ], letters = ['A','B','C','D'];
+    var html = '<div class="q-num">' + (currentQ + 1) + '</div><div class="q-text">' + q.t + '</div><div class="options">';
+    for (var i = 0; i < q.o.length; i++) {
+        var cls = (sel === i) ? 'option selected' : 'option';
+        html += '<div class="' + cls + '" onclick="selectOption(' + i + ')">' +
+                '<div class="opt-letter">' + letters[i] + '</div>' +
+                '<div class="opt-text">' + q.o[i].t + '</div></div>';
+    }
+    $('qCard').innerHTML = html + '</div>';
+    $('pFill').style.width = ((currentQ + 1) * 10) + '%';
+    $('pText').innerText = (currentQ + 1) + '/10';
+    $('prevBtn').disabled = (currentQ === 0);
+    $('nextBtn').disabled = (sel === null);
+    $('nextBtn').innerText = (currentQ === 9) ? '查看诊断结果' : '下一题 ›';
+}
+
+function selectOption(idx) {
+    answers[currentQ] = idx;
+    renderQuestion();
+}
+
+function nextQuestion() {
+    if (currentQ < 9) {
+        currentQ++;
+        renderQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function prevQuestion() {
+    if (currentQ > 0) {
+        currentQ--;
+        renderQuestion();
+    }
+}
+
+function showResult() {
+    var total = 0;
+    for (var i = 0; i < 10; i++) {
+        if (answers[i] !== null) total += questions[i].o[answers[i]].s;
+    }
+    var key = (total >= 80) ? 'health' : ((total >= 60) ? 'warning' : ((total >= 40) ? 'danger' : 'critical'));
+    var r = results[key];
+
+    $('quizPage').style.display = 'none';
+    $('resultPage').style.display = 'block';
+    $('rBanner').className = 'result-banner ' + r.cls;
+    $('rLevel').innerText = r.icon + ' ' + r.level;
+    $('rTag').innerText = r.tag;
+    $('rScore').innerText = total;
+
+    var acts = '';
+    for (var j = 0; j < r.act.length; j++) acts += '<li>' + r.act[j] + '</li>';
+
+    $('rBody').innerHTML =
+        '<div class="r-card"><h3>🩺 资金医生诊断</h3><p>' + r.d + '</p></div>' +
+        '<div class="r-card"><h3>📋 建议动作</h3><ul>' + acts + '</ul></div>' +
+        '<div class="hook-card"><h3>' + r.hook + '</h3><p>' + r.hookSub + '</p>' +
+        '<div class="wechat-box"><div><div style="font-size:10px;opacity:0.5;">微信号</div><strong id="wxId" style="font-size:16px;">Pro_Venture_26</strong></div>' +
+        '<button class="copy-btn" id="cpBtn" onclick="copyWechat()">复制</button></div>' +
+        '<div style="font-size:11px;opacity:0.45;text-align:center;margin-top:10px;">点击复制后，打开微信右上角「+」即可添加参谋</div></div>';
+    window.scrollTo(0, 0);
+}
+
+function copyWechat() {
+    var id = $('wxId').innerText;
+    var btn = $('cpBtn');
+    function done() {
+        btn.innerText = '已复制 √';
+        btn.style.background = '#34d399';
+        btn.style.color = '#064e3b';
+        var t = $('toast');
+        t.innerHTML = '✅ 微信号已复制<br><span style="font-size:12px;opacity:0.8;">请打开微信搜索添加好友</span>';
+        t.style.display = 'block';
+        setTimeout(function() {
+            btn.innerText = '复制';
+            btn.style.background = '#facc15';
+            btn.style.color = '#0f172a';
+            t.style.display = 'none';
+        }, 2200);
+    }
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(id).then(done).catch(function() { fallbackCopy(id, done); });
+    } else {
+        fallbackCopy(id, done);
+    }
+}
+
+function fallbackCopy(text, cb) {
+    var input = document.createElement('input');
+    input.value = text;
+    input.style.position = 'fixed';
+    input.style.opacity = '0';
+    document.body.appendChild(input);
+    input.select();
+    document.execCommand('copy');
+    document.body.removeChild(input);
+    cb();
+}
+
+function retest() {
+    currentQ = 0;
+    answers.fill(null);
+    $('resultPage').style.display = 'none';
+    $('coverPage').style.display = 'flex';
+    window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
